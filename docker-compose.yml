@@ -1,0 +1,25 @@
+version: '3.8'
+
+services:
+  # 后端服务
+  backend:
+    build: ./backend
+    container_name: toilet-backend
+    restart: always
+    expose:
+      - "8080" # 只暴露给内部网络，不暴露给公网，安全！
+
+  # 前端服务 (Nginx)
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        # 这里即使传了值，构建时也会被下面的 .env 文件覆盖(如果有的话)
+        # 或者你可以在构建命令中指定
+        - VITE_GOOGLE_MAPS_API_KEY=${GOOGLE_MAPS_API_KEY}
+    container_name: toilet-frontend
+    restart: always
+    ports:
+      - "80:80" # 你的 VPS 80 端口 -> 容器 80 端口
+    depends_on:
+      - backend
